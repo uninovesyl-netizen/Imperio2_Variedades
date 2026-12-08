@@ -1,0 +1,230 @@
+body {
+    background: #050505;
+    color: #fff;
+    font-family: Arial, sans-serif;
+    margin: 0;
+}
+
+/* --- TOPO E CABEÇALHO --- */
+.top-info {
+    background: #000;
+    color: #d4af37;
+    display: flex;
+    justify-content: space-around;
+    padding: 8px;
+    font-size: 14px;
+}
+
+.topo-site {
+    background: #111;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 10px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 999;
+    border-bottom: 1px solid #d4af37;
+}
+
+.logo-imperio {
+    width: 120px;
+    height: auto;
+    display: block;
+}
+
+.busca {
+    flex: 1;
+}
+
+.busca form {
+    display: flex;
+}
+
+.busca input {
+    width: 100%;
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid #333;
+    background: #222;
+    color: #fff;
+    border-radius: 4px 0 0 4px;
+}
+
+.busca button {
+    width: 50px;
+    height: 42px;
+    background: #d4af37;
+    border: none;
+    cursor: pointer;
+    border-radius: 0 4px 4px 0;
+}
+
+/* --- MENU PRINCIPAL --- */
+.menu-principal {
+    background: #000;
+    padding: 12px;
+    text-align: center;
+    border-bottom: 1px solid #d4af37;
+}
+
+.menu-principal a {
+    color: #fff;
+    margin: 0 15px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.menu-principal a:hover {
+    color: #d4af37;
+}
+
+/* --- BANNER / HERO SECTION --- */
+.hero {
+    padding: 20px;
+}
+
+.gold {
+    text-align: center;
+    color: #d4af37;
+}
+
+/* Container principal que organiza os dois lados do banner */
+.banner-container {
+    display: flex;
+    flex-direction: row-reverse; /* Força o logo para a esquerda e o texto para a direita */
+    justify-content: center;    /* Centraliza o conjunto na tela */
+    align-items: center;        /* Alinha o logo e os textos verticalmente */
+    gap: 50px;                  /* Espaço de separação entre o logo e o texto */
+    background-color: #000000;  /* Mantém o fundo preto */
+    padding: 40px;
+}
+
+/* Controla o tamanho do logo ampliado no banner */
+.banner-logo {
+    width: 350px;               /* Ajuste para o tamanho do logo */
+    height: auto;               /* Mantém a proporção da imagem */
+    display: block;
+}
+
+/* Alinhamento e estilização dos textos do banner */
+.text-box {
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;                  /* Espaçamento vertical entre as linhas de texto */
+    text-align: left;           /* Mantém o texto alinhado à esquerda dentro do seu bloco */
+}
+
+.text-box h1, .text-box h2 {
+    color: #d4af37;
+    margin: 0 0 10px 0;
+}
+
+/* --- AÇÕES E MENU DO CLIENTE (DROPDOWN) --- */
+.acoes {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.btn-topo {
+    background-color: #d4af37;
+    color: #000;
+    padding: 8px 16px;
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.btn-topo:hover {
+    background-color: #e6c55c;
+}
+
+.user-menu-container {
+    display: flex;
+    align-items: center;
+}
+
+.dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+.dropbtn {
+    background-color: #000;
+    color: #d4af37;
+    border: 2px solid #d4af37;
+    padding: 8px 16px;
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+.dropdown-content {
+    display: none;
+    position: absolute;
+    right: 0;
+    background-color: #111;
+    min-width: 180px;
+    box-shadow: 0px 8px 16px rgba(0,0,0,0.6);
+    border: 1px solid #d4af37;
+    z-index: 999;
+    border-radius: 4px;
+}
+
+.dropdown-content a {
+    color: #fff;
+    padding: 12px 16px;
+    text-decoration: none;
+    display: block;
+    font-size: 14px;
+}
+
+.dropdown-content a:hover {
+    background-color: #d4af37;
+    color: #000;
+}
+
+/* Ativa o menu cascata ao passar o mouse ou clicar */
+.dropdown:hover .dropdown-content {
+    display: block;
+}
+
+/* --- CARTÕES DE PRODUTOS --- */
+.produto-card {
+    background-color: #111;
+    border: 1px solid #333 !important;
+    transition: transform 0.2s;
+}
+
+.produto-card:hover {
+    border-color: #d4af37 !important;
+    transform: translateY(-3px);
+}
+
+/* --- PAGINAÇÃO --- */
+.pagination .page-item .page-link {
+    background-color: #111;
+    color: #d4af37;
+    border-color: #d4af37;
+}
+
+.pagination .page-item.active .page-link {
+    background-color: #d4af37;
+    color: #000;
+    border-color: #d4af37;
+    font-weight: bold;
+}
+
+.pagination .page-item .page-link:hover {
+    background-color: #d4af37;
+    color: #000;
+}
+
+
+.hover-gold:hover {
+    color: #d4af37 !important;
+    text-decoration: underline !important;
+}
