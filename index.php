@@ -68,7 +68,7 @@ include("includes/header.php");
             <?php while($produto = $produtos->fetch_assoc()) : ?>
 
                 <?php
-                $imagem = "img/uploads/1 (10).avif";
+                $imagem = "img/uploads/6aea6d6a53f5e.png";
 
                 if (!empty($produto['imagem']) && file_exists("img/uploads/" . $produto['imagem'])) {
     $imagem = "img/uploads/" . $produto['imagem'];
