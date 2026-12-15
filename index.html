@@ -27,13 +27,12 @@
 </section>
 
 <section class="container-fluid my-4 px-2 px-md-4">
-  <div id="filtro-categorias" class="d-flex justify-content-center flex-wrap gap-2 mb-4"></div>
   <h2 id="titulo-vitrine" class="gold mb-4 text-center">Produtos em Destaque</h2>
   <div id="grade-produtos" class="row g-2 g-md-4">
     <div class="col-12 text-center text-secondary py-4">Carregando produtos...</div>
   </div>
   <nav aria-label="Navegação de páginas" class="my-4">
-    <ul id="paginacao-produtos" class="pagination justify-content-center flex-wrap"></ul>
+    <ul id="paginacao-produtos" class="pagination justify-content-center flex-wrap gap-1"></ul>
   </nav>
 </section>
 
@@ -43,22 +42,14 @@
   <script>
 let todosProdutos = [];
 let produtosFiltrados = [];
-const ehCelular = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-const ITENS_POR_PAGINA = ehCelular ? 30 : 48;
 
-function renderizarPagina(pagina) {
-  const grade = document.getElementById("grade-produtos");
-  const pagEl = document.getElementById("paginacao-produtos");
-  if (!produtosFiltrados.length) {
-    grade.innerHTML = '<div class="col-12 text-center text-white"><p>Nenhum produto encontrado no momento.</p></div>';
-    pagEl.innerHTML = "";
-    return;
-  }
-  const totalPaginas = Math.max(1, Math.ceil(produtosFiltrados.length / ITENS_POR_PAGINA));
-  const p = Math.min(Math.max(1, pagina), totalPaginas);
-  const fatia = produtosFiltrados.slice((p - 1) * ITENS_POR_PAGINA, p * ITENS_POR_PAGINA);
+const COLUNAS_POR_LINHA = 6;
+const LINHAS_POR_PAGINA = 10;
+const ITENS_POR_PAGINA = COLUNAS_POR_LINHA * LINHAS_POR_PAGINA; // 60 produtos (10 linhas de 6)
+const MINIMO_VITRINE_INICIAL = 12; // Preenche 2 linhas com a logo caso haja poucos itens na página 1
 
-  grade.innerHTML = fatia.map(prod => `
+function criarCardProduto(prod) {
+  return `
     <div class="col-4 col-md-4 col-lg-2 mb-3 mb-md-4">
       <div class="produto-card text-center p-1 p-md-2 border rounded h-100 d-flex flex-column justify-content-between">
         <div>
@@ -73,24 +64,79 @@ function renderizarPagina(pagina) {
         </div>
       </div>
     </div>
-  `).join("");
+  `;
+}
 
-  if (totalPaginas > 1) {
-    let html = "";
-    for (let i = 1; i <= totalPaginas; i++) {
-      html += `<li class="page-item ${i === p ? 'active' : ''}"><a class="page-link bg-dark text-warning border-warning" href="#" onclick="event.preventDefault(); renderizarPagina(${i})">${i}</a></li>`;
+function criarCardPlaceholder() {
+  return `
+    <div class="col-4 col-md-4 col-lg-2 mb-3 mb-md-4">
+      <div class="produto-card text-center p-1 p-md-2 border rounded h-100 d-flex flex-column justify-content-between">
+        <div>
+          <img src="img/uploads/logo_imperio.png" alt="Império Variedades" class="img-fluid mb-1 mb-md-2 w-100" style="height: 110px; object-fit: contain;">
+          <h5 class="mt-1 text-white-50" style="font-size: 0.78rem; line-height: 1.15;">Em breve</h5>
+        </div>
+        <div>
+          <div class="preco text-warning fw-bold mb-1 mb-md-2" style="font-size: 0.8rem;">&nbsp;</div>
+          <span class="btn btn-outline-warning btn-sm w-100 fw-bold disabled" style="font-size: 0.72rem; padding: 4px 6px;">NOVIDADE</span>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function mudarPagina(novaPagina) {
+  renderizarPagina(novaPagina);
+  const vitrine = document.getElementById("titulo-vitrine");
+  if (vitrine) vitrine.scrollIntoView({ behavior: "smooth" });
+}
+
+function renderizarPagina(pagina) {
+  const grade = document.getElementById("grade-produtos");
+  const pagEl = document.getElementById("paginacao-produtos");
+
+  const totalPaginas = Math.max(1, Math.ceil(produtosFiltrados.length / ITENS_POR_PAGINA));
+  const p = Math.min(Math.max(1, pagina), totalPaginas);
+  const fatia = produtosFiltrados.slice((p - 1) * ITENS_POR_PAGINA, p * ITENS_POR_PAGINA);
+
+  let htmlCards = fatia.map(criarCardProduto).join("");
+
+  // Na primeira página, completa até 12 espaços (2 linhas de 6) se houver menos de 12 produtos
+  if (p === 1 && fatia.length < MINIMO_VITRINE_INICIAL) {
+    const faltando = MINIMO_VITRINE_INICIAL - fatia.length;
+    for (let i = 0; i < faltando; i++) {
+      htmlCards += criarCardPlaceholder();
     }
-    pagEl.innerHTML = html;
+  }
+
+  grade.innerHTML = htmlCards;
+
+  // Paginação infinita: gera 1, 2, 3... automaticamente conforme o total de produtos
+  if (totalPaginas > 1) {
+    let htmlPag = `
+      <li class="page-item ${p === 1 ? 'disabled' : ''}">
+        <a class="page-link bg-dark text-warning border-warning" href="#" onclick="event.preventDefault(); mudarPagina(${p - 1})">&laquo;</a>
+      </li>
+    `;
+
+    for (let i = 1; i <= totalPaginas; i++) {
+      const ativo = i === p ? "bg-warning text-dark fw-bold border-warning" : "bg-dark text-warning border-warning";
+      htmlPag += `
+        <li class="page-item ${i === p ? 'active' : ''}">
+          <a class="page-link ${ativo}" href="#" onclick="event.preventDefault(); mudarPagina(${i})">${i}</a>
+        </li>
+      `;
+    }
+
+    htmlPag += `
+      <li class="page-item ${p === totalPaginas ? 'disabled' : ''}">
+        <a class="page-link bg-dark text-warning border-warning" href="#" onclick="event.preventDefault(); mudarPagina(${p + 1})">&raquo;</a>
+      </li>
+    `;
+
+    pagEl.innerHTML = htmlPag;
   } else {
     pagEl.innerHTML = "";
   }
-}
-
-function filtrarCategoria(catId, btn) {
-  document.querySelectorAll("#filtro-categorias button").forEach(b => b.classList.remove("active", "btn-warning", "text-dark"));
-  if (btn) btn.classList.add("active", "btn-warning", "text-dark");
-  produtosFiltrados = catId ? todosProdutos.filter(p => Number(p.categoria_id) === Number(catId)) : [...todosProdutos];
-  renderizarPagina(1);
 }
 
 async function iniciarVitrine() {
@@ -102,24 +148,32 @@ async function iniciarVitrine() {
     document.getElementById("titulo-vitrine").textContent = `Resultados para "${params.get("q")}"`;
   }
 
-  const [{ data: prods }, { data: cats }] = await Promise.all([
-    db.from("produtos").select("*").eq("status", "ativo").order("id", { ascending: false }),
-    db.from("categorias").select("*").eq("status", "ativo").order("nome")
-  ]);
+  // Busca todos os produtos ativos (sem limite padrão de 1000 linhas do Supabase)
+  let todos = [];
+  let inicio = 0;
+  const lote = 1000;
+  while (true) {
+    const { data, error } = await db
+      .from("produtos")
+      .select("*")
+      .eq("status", "ativo")
+      .order("id", { ascending: false })
+      .range(inicio, inicio + lote - 1);
 
-  todosProdutos = prods || [];
+    if (error || !data || data.length === 0) break;
+    todos = todos.concat(data);
+    if (data.length < lote) break;
+    inicio += lote;
+  }
+
+  todosProdutos = todos;
   produtosFiltrados = termo
     ? todosProdutos.filter(p => (p.nome || "").toLowerCase().includes(termo) || (p.descricao || "").toLowerCase().includes(termo))
     : [...todosProdutos];
 
-  const catBox = document.getElementById("filtro-categorias");
-  if (cats && cats.length) {
-    catBox.innerHTML = `<button type="button" class="btn btn-warning text-dark btn-sm fw-bold" onclick="filtrarCategoria(null, this)">Todos</button>` +
-      cats.map(c => `<button type="button" class="btn btn-outline-warning btn-sm fw-bold" onclick="filtrarCategoria(${c.id}, this)">${c.nome}</button>`).join("");
-  }
-
   renderizarPagina(1);
 }
+
 document.addEventListener("DOMContentLoaded", iniciarVitrine);
 </script>
 </body>
