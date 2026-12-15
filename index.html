@@ -6,387 +6,121 @@
   <title>Império Variedades</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    body {
-      background-color: #050505;
-      color: #fff;
-      font-family: sans-serif;
-      margin: 0;
-    }
-    .gold { color: #d4af37; }
-    .navbar-loja {
-      background-color: #111;
-      border-bottom: 1px solid #d4af37;
-    }
-    .hero {
-      background: linear-gradient(135deg, #111111 0%, #1c1708 100%);
-      border-bottom: 1px solid #2a2410;
-      padding: 32px 16px;
-    }
-    .banner-container {
-      max-width: 1100px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 24px;
-      flex-wrap: wrap;
-    }
-    .text-box { flex: 1 1 320px; }
-    .logo-box { flex: 0 0 180px; text-align: center; }
-    .banner-logo {
-      max-width: 165px;
-      max-height: 165px;
-      object-fit: contain;
-      border-radius: 10px;
-    }
-    .produto-card {
-      background-color: #0d0d0d;
-      border-color: #2b2512 !important;
-      transition: transform 0.2s, border-color 0.2s;
-    }
-    .produto-card:hover {
-      transform: translateY(-3px);
-      border-color: #d4af37 !important;
-    }
-    .modal-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.85);
-      z-index: 1050;
-      justify-content: center;
-      align-items: center;
-      padding: 16px;
-    }
-    .modal-box {
-      background: #111;
-      border: 1px solid #d4af37;
-      border-radius: 12px;
-      max-width: 540px;
-      width: 100%;
-      max-height: 88vh;
-      overflow-y: auto;
-      padding: 20px;
-    }
-  </style>
 </head>
-<body>
-
-  <nav class="navbar navbar-loja px-3 px-md-4 py-3">
-    <div class="container-fluid d-flex justify-content-between align-items-center flex-wrap gap-2">
-      <a class="navbar-brand gold fw-bold fs-5 m-0" href="index.html">
-        👑 Império Variedades
-      </a>
-      <div class="d-flex align-items-center gap-2">
-        <button type="button" class="btn btn-warning btn-sm fw-bold" onclick="abrirCarrinho()">
-          <i class="fa-solid fa-cart-shopping me-1"></i> Carrinho (<span id="contador-carrinho">0</span>)
-        </button>
-        <a href="admin.html" class="btn btn-outline-warning btn-sm fw-bold">
-          <i class="fa-solid fa-lock me-1"></i> Admin
-        </a>
-      </div>
+<body style="background: #050505; color: #fff;">
+  <div id="app-header"></div>
+  
+<section class="hero">
+  <div class="banner-container">
+    <div class="text-box">
+      <h2>Os melhores produtos com entrega rápida</h2>
+      <p><strong>💰 5% de desconto no Pix à Vista!</strong></p>
+      <p>✔ Até 5x sem juros no cartão</p>
+      <p>✔ Ou até 10x com juros da operadora</p>
     </div>
-  </nav>
-
-  <!-- Banner Principal -->
-  <section class="hero">
-    <div class="banner-container">
-      <div class="text-box">
-        <h2 class="gold fw-bold">Os melhores produtos com entrega rápida</h2>
-        <p class="mb-1"><strong>💰 5% de desconto no Pix à Vista!</strong></p>
-        <p class="mb-1">✔ Até 5x sem juros no cartão</p>
-        <p class="mb-0">✔ Ou até 10x com juros da operadora</p>
-      </div>
-      <div class="logo-box">
-        <img src="img/uploads/logo_imperio.png" class="banner-logo" alt="Império Variedades" onerror="this.style.display='none'">
-      </div>
-    </div>
-  </section>
-
-  <!-- Produtos em Destaque -->
-  <section class="container-fluid my-5 px-2 px-md-4">
-    <h2 class="gold mb-4 text-center">Produtos em Destaque</h2>
-
-    <div id="grade-produtos" class="row g-2 g-md-4">
-      <div class="col-12 text-center text-secondary py-4">Carregando produtos...</div>
-    </div>
-
-    <nav aria-label="Navegação de páginas" class="my-4">
-      <ul id="paginacao-produtos" class="pagination justify-content-center flex-wrap"></ul>
-    </nav>
-  </section>
-
-  <!-- Modal do Carrinho -->
-  <div id="modal-carrinho" class="modal-overlay" onclick="fecharCarrinho()">
-    <div class="modal-box" onclick="event.stopPropagation()">
-      <div class="d-flex justify-content-between align-items-center border-bottom border-secondary pb-2 mb-3">
-        <h5 class="gold m-0"><i class="fa-solid fa-cart-shopping me-2"></i>Seu Carrinho</h5>
-        <button type="button" class="btn-close btn-close-white" onclick="fecharCarrinho()"></button>
-      </div>
-
-      <div id="itens-carrinho" class="mb-3"></div>
-
-      <div class="d-flex justify-content-between align-items-center border-top border-secondary pt-3 mb-3">
-        <strong>Total:</strong>
-        <span id="total-carrinho" class="gold fw-bold fs-5">R$ 0,00</span>
-      </div>
-
-      <form id="form-pedido" onsubmit="finalizarPedido(event)">
-        <div class="mb-2">
-          <label class="form-label small text-secondary">Seu Nome</label>
-          <input type="text" id="pedido-nome" class="form-control bg-dark text-white border-secondary" required>
-        </div>
-        <div class="mb-2">
-          <label class="form-label small text-secondary">Telefone / WhatsApp</label>
-          <input type="text" id="pedido-telefone" class="form-control bg-dark text-white border-secondary" placeholder="11999999999" required>
-        </div>
-        <div class="mb-3">
-          <label class="form-label small text-secondary">Endereço de Entrega</label>
-          <input type="text" id="pedido-endereco" class="form-control bg-dark text-white border-secondary" required>
-        </div>
-        <button type="submit" id="btn-finalizar-pedido" class="btn btn-warning w-100 fw-bold">
-          Confirmar Pedido
-        </button>
-      </form>
+    <div class="logo-box">
+      <img src="img/uploads/logo_imperio.png" class="banner-logo" alt="Império Variedades">
     </div>
   </div>
+</section>
 
+<section class="container-fluid my-4 px-2 px-md-4">
+  <div id="filtro-categorias" class="d-flex justify-content-center flex-wrap gap-2 mb-4"></div>
+  <h2 id="titulo-vitrine" class="gold mb-4 text-center">Produtos em Destaque</h2>
+  <div id="grade-produtos" class="row g-2 g-md-4">
+    <div class="col-12 text-center text-secondary py-4">Carregando produtos...</div>
+  </div>
+  <nav aria-label="Navegação de páginas" class="my-4">
+    <ul id="paginacao-produtos" class="pagination justify-content-center flex-wrap"></ul>
+  </nav>
+</section>
+
+  <div id="app-footer"></div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/supabase-app.js"></script>
   <script>
-    const SUPABASE_URL = "https://wcrocpktzdcoxrpyqprb.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_J5H68mbirdx7CHpzTUOw0Q_kyESd4EL";
-    const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let todosProdutos = [];
+let produtosFiltrados = [];
+const ehCelular = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+const ITENS_POR_PAGINA = ehCelular ? 30 : 48;
 
-    const ehCelular = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-    const ITENS_POR_PAGINA = ehCelular ? 30 : 48;
+function renderizarPagina(pagina) {
+  const grade = document.getElementById("grade-produtos");
+  const pagEl = document.getElementById("paginacao-produtos");
+  if (!produtosFiltrados.length) {
+    grade.innerHTML = '<div class="col-12 text-center text-white"><p>Nenhum produto encontrado no momento.</p></div>';
+    pagEl.innerHTML = "";
+    return;
+  }
+  const totalPaginas = Math.max(1, Math.ceil(produtosFiltrados.length / ITENS_POR_PAGINA));
+  const p = Math.min(Math.max(1, pagina), totalPaginas);
+  const fatia = produtosFiltrados.slice((p - 1) * ITENS_POR_PAGINA, p * ITENS_POR_PAGINA);
 
-    let todosProdutos = [];
-    let paginaAtual = 1;
-    let carrinho = JSON.parse(localStorage.getItem("imperio_carrinho") || "[]");
-
-    function formatarMoeda(valor) {
-      return Number(valor || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-    }
-
-    function resolverImagem(imagem) {
-      if (!imagem) return "img/uploads/logo_imperio.png";
-      if (/^https?:\/\//i.test(imagem)) return imagem;
-      const limpo = String(imagem).replace(/^(?:\.\/|\/)?(?:img\/)?uploads\//i, "").trim();
-      return limpo ? `img/uploads/${encodeURIComponent(limpo)}` : "img/uploads/logo_imperio.png";
-    }
-
-    function atualizarContadorCarrinho() {
-      const totalQtd = carrinho.reduce((acc, item) => acc + item.quantidade, 0);
-      const el = document.getElementById("contador-carrinho");
-      if (el) el.textContent = totalQtd;
-    }
-
-    function salvarCarrinho() {
-      localStorage.setItem("imperio_carrinho", JSON.stringify(carrinho));
-      atualizarContadorCarrinho();
-    }
-
-    function adicionarAoCarrinho(id) {
-      const prod = todosProdutos.find((p) => Number(p.id) === Number(id));
-      if (!prod) return;
-
-      const existente = carrinho.find((item) => Number(item.id) === Number(id));
-      if (existente) {
-        existente.quantidade += 1;
-      } else {
-        carrinho.push({
-          id: prod.id,
-          nome: prod.nome,
-          preco: Number(prod.preco || 0),
-          quantidade: 1
-        });
-      }
-      salvarCarrinho();
-      abrirCarrinho();
-    }
-
-    function alterarQuantidade(id, delta) {
-      const idx = carrinho.findIndex((item) => Number(item.id) === Number(id));
-      if (idx === -1) return;
-      carrinho[idx].quantidade += delta;
-      if (carrinho[idx].quantidade <= 0) {
-        carrinho.splice(idx, 1);
-      }
-      salvarCarrinho();
-      renderizarCarrinho();
-    }
-
-    function renderizarCarrinho() {
-      const container = document.getElementById("itens-carrinho");
-      const totalEl = document.getElementById("total-carrinho");
-      if (!container || !totalEl) return;
-
-      if (carrinho.length === 0) {
-        container.innerHTML = '<p class="text-secondary text-center my-3">Seu carrinho está vazio.</p>';
-        totalEl.textContent = formatarMoeda(0);
-        return;
-      }
-
-      const total = carrinho.reduce((acc, item) => acc + item.preco * item.quantidade, 0);
-      totalEl.textContent = formatarMoeda(total);
-
-      container.innerHTML = carrinho.map((item) => `
-        <div class="d-flex justify-content-between align-items-center border-bottom border-dark py-2 gap-2">
-          <div style="min-width:0;">
-            <div class="fw-bold small text-truncate">${item.nome}</div>
-            <div class="text-warning small">${formatarMoeda(item.preco)}</div>
-          </div>
-          <div class="d-flex align-items-center gap-2 flex-shrink-0">
-            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="alterarQuantidade(${item.id}, -1)">-</button>
-            <span class="small">${item.quantidade}</span>
-            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="alterarQuantidade(${item.id}, 1)">+</button>
-          </div>
+  grade.innerHTML = fatia.map(prod => `
+    <div class="col-4 col-md-4 col-lg-2 mb-3 mb-md-4">
+      <div class="produto-card text-center p-1 p-md-2 border rounded h-100 d-flex flex-column justify-content-between">
+        <div>
+          <a href="produto.html?id=${prod.id}" class="text-decoration-none">
+            <img src="${resolverImagem(prod.imagem)}" alt="${prod.nome || ''}" class="img-fluid mb-1 mb-md-2 w-100" style="height: 110px; object-fit: cover;" onerror="this.src='img/uploads/logo_imperio.png'">
+            <h5 class="mt-1 text-white" style="font-size: 0.78rem; line-height: 1.15;">${prod.nome || ''}</h5>
+          </a>
         </div>
-      `).join("");
+        <div>
+          <div class="preco text-warning fw-bold mb-1 mb-md-2" style="font-size: 0.8rem;">${formatarMoeda(prod.preco)}</div>
+          <a href="produto.html?id=${prod.id}" class="btn btn-warning btn-sm w-100 fw-bold" style="font-size: 0.72rem; padding: 4px 6px;">COMPRAR</a>
+        </div>
+      </div>
+    </div>
+  `).join("");
+
+  if (totalPaginas > 1) {
+    let html = "";
+    for (let i = 1; i <= totalPaginas; i++) {
+      html += `<li class="page-item ${i === p ? 'active' : ''}"><a class="page-link bg-dark text-warning border-warning" href="#" onclick="event.preventDefault(); renderizarPagina(${i})">${i}</a></li>`;
     }
+    pagEl.innerHTML = html;
+  } else {
+    pagEl.innerHTML = "";
+  }
+}
 
-    function abrirCarrinho() {
-      renderizarCarrinho();
-      const modal = document.getElementById("modal-carrinho");
-      if (modal) modal.style.display = "flex";
-    }
+function filtrarCategoria(catId, btn) {
+  document.querySelectorAll("#filtro-categorias button").forEach(b => b.classList.remove("active", "btn-warning", "text-dark"));
+  if (btn) btn.classList.add("active", "btn-warning", "text-dark");
+  produtosFiltrados = catId ? todosProdutos.filter(p => Number(p.categoria_id) === Number(catId)) : [...todosProdutos];
+  renderizarPagina(1);
+}
 
-    function fecharCarrinho() {
-      const modal = document.getElementById("modal-carrinho");
-      if (modal) modal.style.display = "none";
-    }
+async function iniciarVitrine() {
+  const params = new URLSearchParams(window.location.search);
+  const termo = (params.get("q") || "").trim().toLowerCase();
+  if (termo) {
+    const inp = document.getElementById("input-busca-topo");
+    if (inp) inp.value = params.get("q");
+    document.getElementById("titulo-vitrine").textContent = `Resultados para "${params.get("q")}"`;
+  }
 
-    async function finalizarPedido(event) {
-      event.preventDefault();
-      if (carrinho.length === 0) {
-        alert("Adicione pelo menos um produto ao carrinho.");
-        return;
-      }
+  const [{ data: prods }, { data: cats }] = await Promise.all([
+    db.from("produtos").select("*").eq("status", "ativo").order("id", { ascending: false }),
+    db.from("categorias").select("*").eq("status", "ativo").order("nome")
+  ]);
 
-      const nome = document.getElementById("pedido-nome").value.trim();
-      const telefone = document.getElementById("pedido-telefone").value.trim();
-      const endereco = document.getElementById("pedido-endereco").value.trim();
-      const total = carrinho.reduce((acc, item) => acc + item.preco * item.quantidade, 0);
-      const btn = document.getElementById("btn-finalizar-pedido");
+  todosProdutos = prods || [];
+  produtosFiltrados = termo
+    ? todosProdutos.filter(p => (p.nome || "").toLowerCase().includes(termo) || (p.descricao || "").toLowerCase().includes(termo))
+    : [...todosProdutos];
 
-      try {
-        btn.disabled = true;
-        btn.textContent = "Enviando pedido...";
+  const catBox = document.getElementById("filtro-categorias");
+  if (cats && cats.length) {
+    catBox.innerHTML = `<button type="button" class="btn btn-warning text-dark btn-sm fw-bold" onclick="filtrarCategoria(null, this)">Todos</button>` +
+      cats.map(c => `<button type="button" class="btn btn-outline-warning btn-sm fw-bold" onclick="filtrarCategoria(${c.id}, this)">${c.nome}</button>`).join("");
+  }
 
-        const { error } = await _supabase.from("pedidos").insert([{
-          cliente_nome: nome,
-          cliente_telefone: telefone,
-          endereco,
-          itens: carrinho,
-          total,
-          status: "Pendente"
-        }]);
-
-        if (error) throw error;
-
-        carrinho = [];
-        salvarCarrinho();
-        document.getElementById("form-pedido").reset();
-        fecharCarrinho();
-        alert("Pedido enviado com sucesso!");
-      } catch (err) {
-        alert("Erro ao enviar pedido: " + (err.message || "Tente novamente."));
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Confirmar Pedido";
-      }
-    }
-
-    function renderizarPagina(pagina) {
-      const grade = document.getElementById("grade-produtos");
-      const pagEl = document.getElementById("paginacao-produtos");
-      if (!grade || !pagEl) return;
-
-      if (!todosProdutos.length) {
-        grade.innerHTML = '<div class="col-12 text-center text-white"><p>Nenhum produto cadastrado no momento.</p></div>';
-        pagEl.innerHTML = "";
-        return;
-      }
-
-      const totalPaginas = Math.max(1, Math.ceil(todosProdutos.length / ITENS_POR_PAGINA));
-      paginaAtual = Math.min(Math.max(1, pagina), totalPaginas);
-
-      const inicio = (paginaAtual - 1) * ITENS_POR_PAGINA;
-      const fatia = todosProdutos.slice(inicio, inicio + ITENS_POR_PAGINA);
-
-      grade.innerHTML = fatia.map((produto) => {
-        const imgSrc = resolverImagem(produto.imagem);
-        return `
-          <div class="col-4 col-md-4 col-lg-2 mb-3 mb-md-4">
-            <div class="produto-card text-center p-1 p-md-2 border rounded h-100 d-flex flex-column justify-content-between">
-              <div>
-                <img
-                  src="${imgSrc}"
-                  alt="${produto.nome || ""}"
-                  class="img-fluid mb-1 mb-md-2 w-100"
-                  style="height: 110px; object-fit: cover;"
-                  onerror="this.src='img/uploads/logo_imperio.png'">
-                <h5 class="mt-1 text-white" style="font-size: 0.78rem; line-height: 1.15;">
-                  ${produto.nome || ""}
-                </h5>
-              </div>
-              <div>
-                <div class="preco text-warning fw-bold mb-1 mb-md-2" style="font-size: 0.8rem;">
-                  ${formatarMoeda(produto.preco)}
-                </div>
-                <button
-                  type="button"
-                  onclick="adicionarAoCarrinho(${produto.id})"
-                  class="btn btn-warning btn-sm w-100 fw-bold"
-                  style="font-size: 0.72rem; padding: 4px 6px;">
-                  COMPRAR
-                </button>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      if (totalPaginas > 1) {
-        let htmlPag = "";
-        for (let i = 1; i <= totalPaginas; i++) {
-          const ativa = i === paginaAtual ? "active" : "";
-          htmlPag += `
-            <li class="page-item ${ativa}">
-              <a class="page-link bg-dark text-warning border-warning" href="#" onclick="event.preventDefault(); renderizarPagina(${i})">${i}</a>
-            </li>
-          `;
-        }
-        pagEl.innerHTML = htmlPag;
-      } else {
-        pagEl.innerHTML = "";
-      }
-    }
-
-    async function carregarProdutos() {
-      const grade = document.getElementById("grade-produtos");
-      const { data, error } = await _supabase
-        .from("produtos")
-        .select("*")
-        .eq("status", "ativo")
-        .order("id", { ascending: false });
-
-      if (error) {
-        if (grade) {
-          grade.innerHTML = '<div class="col-12 text-center text-danger"><p>Erro ao carregar produtos.</p></div>';
-        }
-        return;
-      }
-
-      todosProdutos = data || [];
-      renderizarPagina(1);
-    }
-
-    document.addEventListener("DOMContentLoaded", () => {
-      atualizarContadorCarrinho();
-      carregarProdutos();
-    });
-  </script>
+  renderizarPagina(1);
+}
+document.addEventListener("DOMContentLoaded", iniciarVitrine);
+</script>
 </body>
 </html>

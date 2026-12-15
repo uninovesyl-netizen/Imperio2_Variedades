@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Finalizar Pedido - Império Variedades</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body style="background: #050505; color: #fff;">
+  <div id="app-header"></div>
+  
+<div class="container py-5">
+  <h2 class="text-warning mb-4 text-center">Finalizar Pedido</h2>
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="card bg-dark text-white border-warning p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h4 class="text-warning mb-0">Dados e Endereço de Entrega</h4>
+          <a id="link-editar-end" href="editar_perfil.html" class="btn btn-outline-warning btn-sm d-none">Editar Cadastro</a>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small text-warning">Nome Completo</label>
+          <input type="text" id="chk-nome" class="form-control bg-black text-white border-secondary" required>
+        </div>
+        <div class="row g-2 mb-2">
+          <div class="col-md-6">
+            <label class="form-label small text-warning">WhatsApp / Celular</label>
+            <input type="text" id="chk-whatsapp" class="form-control bg-black text-white border-secondary" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small text-warning">CEP</label>
+            <input type="text" id="chk-cep" class="form-control bg-black text-white border-secondary">
+          </div>
+        </div>
+        <div class="row g-2 mb-2">
+          <div class="col-md-8">
+            <label class="form-label small text-warning">Rua / Logradouro</label>
+            <input type="text" id="chk-rua" class="form-control bg-black text-white border-secondary" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small text-warning">Número</label>
+            <input type="text" id="chk-numero" class="form-control bg-black text-white border-secondary" required>
+          </div>
+        </div>
+        <div class="row g-2">
+          <div class="col-md-6">
+            <label class="form-label small text-warning">Bairro</label>
+            <input type="text" id="chk-bairro" class="form-control bg-black text-white border-secondary" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small text-warning">Cidade</label>
+            <input type="text" id="chk-cidade" class="form-control bg-black text-white border-secondary" required>
+          </div>
+        </div>
+      </div>
+
+      <div class="card bg-dark text-white border-warning p-4">
+        <h4 class="text-warning mb-3">Forma de Pagamento</h4>
+        <div class="form-check mb-2">
+          <input class="form-check-input" type="radio" name="forma_pagamento" id="pag-pix" value="Pix (5% OFF)" checked onchange="atualizarResumoCheckout()">
+          <label class="form-check-label" for="pag-pix">💰 <strong>Pix à Vista (5% de desconto)</strong> — <span id="valor-pix" class="text-success fw-bold"></span></label>
+        </div>
+        <div class="form-check mb-2">
+          <input class="form-check-input" type="radio" name="forma_pagamento" id="pag-5x" value="Cartão até 5x sem juros" onchange="atualizarResumoCheckout()">
+          <label class="form-check-label" for="pag-5x">💳 <strong>Cartão até 5x sem juros</strong> — <span id="valor-5x" class="text-warning"></span></label>
+        </div>
+        <div class="form-check mb-3">
+          <input class="form-check-input" type="radio" name="forma_pagamento" id="pag-10x" value="Cartão 10x com juros" onchange="atualizarResumoCheckout()">
+          <label class="form-check-label" for="pag-10x">💳 <strong>Cartão 10x com juros</strong> — <span id="valor-10x" class="text-secondary"></span></label>
+        </div>
+
+        <div id="bloco-pix" class="bg-black border border-warning rounded p-3 text-center">
+          <p class="small text-warning mb-2">Escaneie o QR Code ou copie a chave Pix abaixo:</p>
+          <img id="qr-pix-img" src="" alt="QR Code Pix" class="bg-white p-2 rounded mb-2" style="width:150px;height:150px;">
+          <div class="input-group input-group-sm">
+            <input type="text" id="pix-copia-cola" class="form-control bg-dark text-white border-secondary" readonly>
+            <button type="button" class="btn btn-warning fw-bold" onclick="copiarPix()">Copiar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card bg-dark text-white border-warning p-4">
+        <h4 class="text-warning mb-3">Resumo do Pedido</h4>
+        <div id="resumo-itens-checkout" class="mb-3"></div>
+        <hr class="border-secondary">
+        <div class="d-flex justify-content-between mb-2"><span>Subtotal:</span><span id="resumo-subtotal">R$ 0,00</span></div>
+        <div class="d-flex justify-content-between fs-5 fw-bold text-warning mb-4"><span>Total Final:</span><span id="resumo-total-final">R$ 0,00</span></div>
+        <button type="button" id="btn-confirmar-compra" onclick="confirmarPedidoCompleto()" class="btn btn-success btn-lg w-100 fw-bold">
+          ✅ Confirmar Pedido
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+  <div id="app-footer"></div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/supabase-app.js"></script>
+  <script>
+let subtotalBase = 0;
+
+function copiarPix() {
+  const inp = document.getElementById("pix-copia-cola");
+  inp.select();
+  navigator.clipboard?.writeText(inp.value);
+  alert("Código Pix Copia e Cola copiado!");
+}
+
+function atualizarResumoCheckout() {
+  const forma = document.querySelector('input[name="forma_pagamento"]:checked')?.value || "Pix (5% OFF)";
+  const blocoPix = document.getElementById("bloco-pix");
+  let totalFinal = subtotalBase;
+  if (forma.startsWith("Pix")) {
+    totalFinal = subtotalBase * 0.95;
+    blocoPix.style.display = "block";
+  } else if (forma.includes("10x")) {
+    totalFinal = subtotalBase * 1.10;
+    blocoPix.style.display = "none";
+  } else {
+    blocoPix.style.display = "none";
+  }
+  document.getElementById("resumo-total-final").textContent = formatarMoeda(totalFinal);
+}
+
+async function confirmarPedidoCompleto() {
+  const c = getCarrinho();
+  if (!c.length) { alert("Seu carrinho está vazio."); return; }
+
+  const nome = document.getElementById("chk-nome").value.trim();
+  const whatsapp = document.getElementById("chk-whatsapp").value.trim();
+  const cep = document.getElementById("chk-cep").value.trim();
+  const rua = document.getElementById("chk-rua").value.trim();
+  const numero = document.getElementById("chk-numero").value.trim();
+  const bairro = document.getElementById("chk-bairro").value.trim();
+  const cidade = document.getElementById("chk-cidade").value.trim();
+
+  if (!nome || !whatsapp || !rua || !numero || !bairro || !cidade) {
+    alert("Preencha todos os campos obrigatórios de entrega.");
+    return;
+  }
+
+  const forma = document.querySelector('input[name="forma_pagamento"]:checked')?.value || "Pix (5% OFF)";
+  let totalFinal = subtotalBase;
+  if (forma.startsWith("Pix")) totalFinal = subtotalBase * 0.95;
+  else if (forma.includes("10x")) totalFinal = subtotalBase * 1.10;
+
+  const enderecoCompleto = `${rua}, Nº ${numero} - ${bairro}, ${cidade} (CEP: ${cep || "N/I"}) | Cliente: ${nome} (${whatsapp})`;
+  const cliente = getClienteLogado();
+  const btn = document.getElementById("btn-confirmar-compra");
+
+  try {
+    btn.disabled = true;
+    btn.textContent = "Processando pedido...";
+
+    const payload = {
+      clientes_id: cliente ? cliente.id : null,
+      total: Number(totalFinal.toFixed(2)),
+      endereco: enderecoCompleto,
+      forma_pagamento: forma,
+      status: "Pendente",
+      data_pedido: new Date().toISOString()
+    };
+
+    const { data: pedCriado, error } = await db.from("pedidos").insert([payload]).select().single();
+    if (error) throw error;
+
+    // Salva itens em itens_pedido se a tabela existir
+    if (pedCriado && pedCriado.id) {
+      const itensRows = c.map(item => ({
+        pedido_id: pedCriado.id,
+        produto_id: item.id,
+        quantidade: item.quantidade,
+        preco: item.preco
+      }));
+      await db.from("itens_pedido").insert(itensRows);
+    }
+
+    salvarCarrinho([]);
+    alert(`Pedido #${pedCriado?.id || ""} realizado com sucesso!`);
+    window.location.href = cliente ? "meus_pedidos.html" : "index.html";
+  } catch (err) {
+    alert("Erro ao finalizar pedido: " + (err.message || "Tente novamente."));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "✅ Confirmar Pedido";
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const c = getCarrinho();
+  if (!c.length) { window.location.href = "carrinho.html"; return; }
+
+  const cliente = getClienteLogado();
+  if (cliente) {
+    document.getElementById("link-editar-end").classList.remove("d-none");
+    document.getElementById("chk-nome").value = cliente.nome_completo || "";
+    document.getElementById("chk-whatsapp").value = cliente.whatsapp || "";
+    document.getElementById("chk-cep").value = cliente.cep || "";
+    document.getElementById("chk-rua").value = cliente.rua || "";
+    document.getElementById("chk-numero").value = cliente.numero || "";
+    document.getElementById("chk-bairro").value = cliente.bairro || "";
+    document.getElementById("chk-cidade").value = cliente.cidade || "";
+  }
+
+  subtotalBase = c.reduce((acc, i) => acc + Number(i.preco) * Number(i.quantidade), 0);
+  document.getElementById("resumo-itens-checkout").innerHTML = c.map(i => `
+    <div class="d-flex justify-content-between small border-bottom border-secondary py-1">
+      <span>${i.quantidade}x ${i.nome}</span>
+      <span class="text-warning">${formatarMoeda(Number(i.preco) * Number(i.quantidade))}</span>
+    </div>
+  `).join("");
+
+  document.getElementById("resumo-subtotal").textContent = formatarMoeda(subtotalBase);
+  document.getElementById("valor-pix").textContent = formatarMoeda(subtotalBase * 0.95);
+  document.getElementById("valor-5x").textContent = `5x de ${formatarMoeda(subtotalBase / 5)}`;
+  document.getElementById("valor-10x").textContent = `10x de ${formatarMoeda((subtotalBase * 1.10) / 10)}`;
+
+  const payloadPix = gerarPayloadPixEstatico();
+  document.getElementById("pix-copia-cola").value = payloadPix;
+  document.getElementById("qr-pix-img").src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(payloadPix)}`;
+  atualizarResumoCheckout();
+});
+</script>
+</body>
+</html>
