@@ -81,7 +81,6 @@
     <ul class="nav nav-pills mb-4" role="tablist">
       <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-produtos" type="button">📦 Produtos & Estoque</button></li>
       <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-pedidos" type="button">🛒 Pedidos</button></li>
-      <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-categorias" type="button">🏷️ Categorias</button></li>
       <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-clientes" type="button">👥 Clientes</button></li>
       <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-equipe" type="button">🔑 Equipe / Admins</button></li>
     </ul>
@@ -109,18 +108,12 @@
                     <input type="number" min="0" id="prod-estoque" value="10" class="form-control bg-dark text-white border-secondary" required>
                   </div>
                 </div>
-                <div class="row g-2 mb-2">
-                  <div class="col-6">
-                    <label class="form-label small text-secondary">Categoria</label>
-                    <select id="prod-categoria" class="form-select bg-dark text-white border-secondary"></select>
-                  </div>
-                  <div class="col-6">
-                    <label class="form-label small text-secondary">Status</label>
-                    <select id="prod-status" class="form-select bg-dark text-white border-secondary">
-                      <option value="ativo">Ativo</option>
-                      <option value="inativo">Inativo</option>
-                    </select>
-                  </div>
+                <div class="mb-2">
+                  <label class="form-label small text-secondary">Status</label>
+                  <select id="prod-status" class="form-select bg-dark text-white border-secondary">
+                    <option value="ativo">Ativo</option>
+                    <option value="inativo">Inativo</option>
+                  </select>
                 </div>
                 <div class="mb-2">
                   <label class="form-label small text-secondary">Descrição</label>
@@ -151,34 +144,6 @@
         <div class="card card-dash p-4">
           <h5 class="gold-text mb-3">Pedidos dos Clientes</h5>
           <div id="tabela-pedidos-admin" class="table-responsive"></div>
-        </div>
-      </div>
-
-      <!-- ABA CATEGORIAS -->
-      <div class="tab-pane fade" id="tab-categorias">
-        <div class="row g-4">
-          <div class="col-md-5">
-            <div class="card card-dash p-4">
-              <h5 class="gold-text mb-3">Nova Categoria</h5>
-              <form onsubmit="salvarCategoriaAdmin(event)">
-                <div class="mb-2">
-                  <label class="form-label small text-secondary">Nome</label>
-                  <input type="text" id="cat-nome" class="form-control bg-dark text-white border-secondary" required>
-                </div>
-                <div class="mb-3">
-                  <label class="form-label small text-secondary">Descrição</label>
-                  <input type="text" id="cat-desc" class="form-control bg-dark text-white border-secondary">
-                </div>
-                <button type="submit" class="btn btn-gold w-100">Salvar Categoria</button>
-              </form>
-            </div>
-          </div>
-          <div class="col-md-7">
-            <div class="card card-dash p-4">
-              <h5 class="gold-text mb-3">Categorias Ativas</h5>
-              <div id="tabela-categorias-admin" class="table-responsive"></div>
-            </div>
-          </div>
         </div>
       </div>
 
@@ -259,7 +224,6 @@
       document.getElementById("prod-nome").value = p.nome || "";
       document.getElementById("prod-preco").value = p.preco || 0;
       document.getElementById("prod-estoque").value = p.estoque || 0;
-      document.getElementById("prod-categoria").value = p.categoria_id || "";
       document.getElementById("prod-status").value = p.status || "ativo";
       document.getElementById("prod-descricao").value = p.descricao || "";
       document.getElementById("btn-cancelar-edicao").classList.remove("d-none");
@@ -282,7 +246,6 @@
       const nome = document.getElementById("prod-nome").value.trim();
       const preco = parseFloat(document.getElementById("prod-preco").value || "0");
       const estoque = parseInt(document.getElementById("prod-estoque").value || "0", 10);
-      const catId = document.getElementById("prod-categoria").value || null;
       const status = document.getElementById("prod-status").value;
       const descricao = document.getElementById("prod-descricao").value.trim();
       const file = document.getElementById("prod-imagem").files[0];
@@ -301,7 +264,7 @@
           imagemUrl = pub?.publicUrl || null;
         }
 
-        const payload = { nome, preco, estoque, categoria_id: catId ? Number(catId) : null, status, descricao };
+        const payload = { nome, preco, estoque, status, descricao };
         if (imagemUrl) payload.imagem = imagemUrl;
         else if (!editId) payload.imagem = "logo_imperio.png";
 
@@ -334,15 +297,6 @@
       await carregarDadosAdmin();
     }
 
-    async function salvarCategoriaAdmin(e) {
-      e.preventDefault();
-      const nome = document.getElementById("cat-nome").value.trim();
-      const descricao = document.getElementById("cat-desc").value.trim();
-      await db.from("categorias").insert([{ nome, descricao, status: "ativo" }]);
-      e.target.reset();
-      await carregarDadosAdmin();
-    }
-
     async function salvarFuncionarioAdmin(e) {
       e.preventDefault();
       const nome = document.getElementById("func-nome").value.trim();
@@ -356,10 +310,9 @@
     }
 
     async function carregarDadosAdmin() {
-      const [{ data: prods }, { data: peds }, { data: cats }, { data: clis }, { data: adms }] = await Promise.all([
+      const [{ data: prods }, { data: peds }, { data: clis }, { data: adms }] = await Promise.all([
         db.from("produtos").select("*").order("id", { ascending: false }),
         db.from("pedidos").select("*").neq("status", "Cancelado").order("id", { ascending: false }),
-        db.from("categorias").select("*").order("nome"),
         db.from("clientes").select("*").order("id", { ascending: false }),
         db.from("admins").select("*").order("id", { ascending: false })
       ]);
@@ -368,10 +321,6 @@
       document.getElementById("metrica-produtos").textContent = cacheProdutosAdmin.length;
       document.getElementById("metrica-pedidos").textContent = (peds || []).length;
       document.getElementById("metrica-estoque").textContent = cacheProdutosAdmin.filter(p => Number(p.estoque) <= 5).length;
-
-      // Select categorias
-      const selCat = document.getElementById("prod-categoria");
-      selCat.innerHTML = '<option value="">Sem categoria</option>' + (cats || []).map(c => `<option value="${c.id}">${c.nome}</option>`).join("");
 
       // Tabela Produtos
       document.getElementById("tabela-produtos-admin").innerHTML = `
@@ -413,14 +362,6 @@
               </tr>
             `).join("")}
           </tbody>
-        </table>
-      `;
-
-      // Tabela Categorias
-      document.getElementById("tabela-categorias-admin").innerHTML = `
-        <table class="table table-dark table-sm align-middle mb-0">
-          <thead><tr><th>ID</th><th>Nome</th><th>Status</th></tr></thead>
-          <tbody>${(cats || []).map(c => `<tr><td>${c.id}</td><td>${c.nome}</td><td>${c.status}</td></tr>`).join("")}</tbody>
         </table>
       `;
 
