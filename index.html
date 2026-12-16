@@ -3,399 +3,138 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Painel Administrativo - Império Variedades</title>
+  <title>Império Variedades</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    body { background-color: #050505; color: #fff; }
-    .navbar-admin { background-color: #111; border-bottom: 1px solid #d4af37; }
-    .card-dash { background-color: #0d0d0d; border: 1px solid #d4af37; border-radius: 12px; }
-    .gold-text { color: #d4af37; }
-    .btn-gold { background-color: #d4af37; color: #000; font-weight: bold; border: none; }
-    .btn-gold:hover { background-color: #f0c44c; }
-    .nav-pills .nav-link { color: #d4af37; border: 1px solid #333; margin-right: 6px; margin-bottom: 6px; }
-    .nav-pills .nav-link.active { background-color: #d4af37; color: #000; font-weight: bold; }
-  </style>
 </head>
-<body>
-
-  <nav class="navbar navbar-admin px-3 px-md-4 py-3">
-    <div class="container-fluid d-flex justify-content-between align-items-center flex-wrap gap-2">
-      <span class="navbar-brand gold-text fw-bold fs-5 m-0">👑 Admin - Império Variedades</span>
-      <div class="d-flex align-items-center gap-2">
-        <span id="admin-saudacao" class="text-secondary small d-none d-md-inline"></span>
-        <a href="index.html" class="btn btn-outline-warning btn-sm fw-bold px-3">
-          <i class="fa-solid fa-store me-1"></i> Voltar à Loja
-        </a>
-        <button type="button" onclick="sairSistema()" class="btn btn-danger btn-sm fw-bold">
-          <i class="fa-solid fa-right-from-bracket"></i>
-        </button>
-      </div>
+<body style="background: #050505; color: #fff;">
+  <div id="app-header"></div>
+  
+<section class="hero">
+  <div class="banner-container">
+    <div class="text-box">
+      <h2>Os melhores produtos com entrega rápida</h2>
+      <p><strong>💰 5% de desconto no Pix à Vista!</strong></p>
+      <p>✔ Até 5x sem juros no cartão</p>
+      <p>✔ Ou até 10x com juros da operadora</p>
     </div>
+    <div class="logo-box">
+      <img src="img/uploads/logo_imperio.png" class="banner-logo" alt="Império Variedades">
+    </div>
+  </div>
+</section>
+
+<section class="container-fluid my-4 px-2 px-md-4">
+  <h2 id="titulo-vitrine" class="gold mb-4 text-center">Produtos em Destaque</h2>
+  <div id="grade-produtos" class="row g-2 g-md-4">
+    <div class="col-12 text-center text-secondary py-4">Carregando produtos...</div>
+  </div>
+  <nav aria-label="Navegação de páginas" class="my-4">
+    <ul id="paginacao-produtos" class="pagination justify-content-center flex-wrap"></ul>
   </nav>
+</section>
 
-  <!-- TELA DE LOGIN ADMIN CASO NÃO LOGADO -->
-  <div id="tela-login-admin" class="container my-5 d-none" style="max-width: 440px;">
-    <div class="card card-dash p-4">
-      <h4 class="gold-text text-center mb-3">Acesso Administrativo</h4>
-      <form onsubmit="entrarAdmin(event)">
-        <div class="mb-3">
-          <label class="form-label text-warning small">E-mail</label>
-          <input type="email" id="adm-login-email" class="form-control bg-dark text-white border-secondary" required>
-        </div>
-        <div class="mb-3">
-          <label class="form-label text-warning small">Senha</label>
-          <input type="password" id="adm-login-senha" class="form-control bg-dark text-white border-secondary" required>
-        </div>
-        <button type="submit" class="btn btn-gold w-100">Entrar no Painel</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- CONTEÚDO DO PAINEL -->
-  <div id="painel-admin-conteudo" class="container my-4 my-md-5 d-none">
-    <!-- Métricas -->
-    <div class="row g-3 mb-4">
-      <div class="col-4">
-        <div class="card card-dash p-3 text-center">
-          <small class="text-secondary">Produtos</small>
-          <h3 id="metrica-produtos" class="gold-text mb-0">0</h3>
-        </div>
-      </div>
-      <div class="col-4">
-        <div class="card card-dash p-3 text-center">
-          <small class="text-secondary">Pedidos</small>
-          <h3 id="metrica-pedidos" class="gold-text mb-0">0</h3>
-        </div>
-      </div>
-      <div class="col-4">
-        <div class="card card-dash p-3 text-center">
-          <small class="text-secondary">Estoque Baixo</small>
-          <h3 id="metrica-estoque" class="text-danger mb-0">0</h3>
-        </div>
-      </div>
-    </div>
-
-    <!-- Abas -->
-    <ul class="nav nav-pills mb-4" role="tablist">
-      <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-produtos" type="button">📦 Produtos & Estoque</button></li>
-      <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-pedidos" type="button">🛒 Pedidos</button></li>
-      <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-clientes" type="button">👥 Clientes</button></li>
-      <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-equipe" type="button">🔑 Equipe / Admins</button></li>
-    </ul>
-
-    <div class="tab-content">
-      <!-- ABA PRODUTOS -->
-      <div class="tab-pane fade show active" id="tab-produtos">
-        <div class="row g-4">
-          <div class="col-lg-5">
-            <div class="card card-dash p-4">
-              <h5 id="titulo-form-prod" class="gold-text mb-3">+ Novo Produto</h5>
-              <form onsubmit="salvarProdutoAdmin(event)">
-                <input type="hidden" id="prod-edit-id">
-                <div class="mb-2">
-                  <label class="form-label small text-secondary">Nome</label>
-                  <input type="text" id="prod-nome" class="form-control bg-dark text-white border-secondary" required>
-                </div>
-                <div class="row g-2 mb-2">
-                  <div class="col-6">
-                    <label class="form-label small text-secondary">Preço (R$)</label>
-                    <input type="number" step="0.01" min="0" id="prod-preco" class="form-control bg-dark text-white border-secondary" required>
-                  </div>
-                  <div class="col-6">
-                    <label class="form-label small text-secondary">Estoque</label>
-                    <input type="number" min="0" id="prod-estoque" value="10" class="form-control bg-dark text-white border-secondary" required>
-                  </div>
-                </div>
-                <div class="mb-2">
-                  <label class="form-label small text-secondary">Status</label>
-                  <select id="prod-status" class="form-select bg-dark text-white border-secondary">
-                    <option value="ativo">Ativo</option>
-                    <option value="inativo">Inativo</option>
-                  </select>
-                </div>
-                <div class="mb-2">
-                  <label class="form-label small text-secondary">Descrição</label>
-                  <textarea id="prod-descricao" rows="2" class="form-control bg-dark text-white border-secondary"></textarea>
-                </div>
-                <div class="mb-3">
-                  <label class="form-label small text-secondary">Imagem (Supabase Storage)</label>
-                  <input type="file" id="prod-imagem" accept="image/*" class="form-control bg-dark text-white border-secondary">
-                </div>
-                <div class="d-flex gap-2">
-                  <button type="submit" id="btn-salvar-prod" class="btn btn-gold flex-grow-1">Salvar Produto</button>
-                  <button type="button" id="btn-cancelar-edicao" class="btn btn-outline-secondary d-none" onclick="limparFormProduto()">Cancelar</button>
-                </div>
-              </form>
-            </div>
-          </div>
-          <div class="col-lg-7">
-            <div class="card card-dash p-4">
-              <h5 class="gold-text mb-3">Produtos Cadastrados</h5>
-              <div id="tabela-produtos-admin" class="table-responsive"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ABA PEDIDOS -->
-      <div class="tab-pane fade" id="tab-pedidos">
-        <div class="card card-dash p-4">
-          <h5 class="gold-text mb-3">Pedidos dos Clientes</h5>
-          <div id="tabela-pedidos-admin" class="table-responsive"></div>
-        </div>
-      </div>
-
-      <!-- ABA CLIENTES -->
-      <div class="tab-pane fade" id="tab-clientes">
-        <div class="card card-dash p-4">
-          <h5 class="gold-text mb-3">Clientes Cadastrados</h5>
-          <div id="tabela-clientes-admin" class="table-responsive"></div>
-        </div>
-      </div>
-
-      <!-- ABA EQUIPE -->
-      <div class="tab-pane fade" id="tab-equipe">
-        <div class="row g-4">
-          <div class="col-md-5">
-            <div class="card card-dash p-4">
-              <h5 class="gold-text mb-3">Cadastrar Funcionário / Admin</h5>
-              <form onsubmit="salvarFuncionarioAdmin(event)">
-                <div class="mb-2">
-                  <label class="form-label small text-secondary">Nome</label>
-                  <input type="text" id="func-nome" class="form-control bg-dark text-white border-secondary" required>
-                </div>
-                <div class="mb-2">
-                  <label class="form-label small text-secondary">E-mail</label>
-                  <input type="email" id="func-email" class="form-control bg-dark text-white border-secondary" required>
-                </div>
-                <div class="mb-2">
-                  <label class="form-label small text-secondary">Senha</label>
-                  <input type="text" id="func-senha" value="1234" class="form-control bg-dark text-white border-secondary" required>
-                </div>
-                <div class="mb-3">
-                  <label class="form-label small text-secondary">Cargo / Nível</label>
-                  <select id="func-nivel" class="form-select bg-dark text-white border-secondary">
-                    <option value="admin">Admin</option>
-                    <option value="gerente">Gerente</option>
-                    <option value="monitor">Monitor</option>
-                    <option value="operador">Operador</option>
-                  </select>
-                </div>
-                <button type="submit" class="btn btn-gold w-100">Salvar Funcionário</button>
-              </form>
-            </div>
-          </div>
-          <div class="col-md-7">
-            <div class="card card-dash p-4">
-              <h5 class="gold-text mb-3">Equipe Cadastrada</h5>
-              <div id="tabela-equipe-admin" class="table-responsive"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
+  <div id="app-footer"></div>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="js/supabase-app.js"></script>
   <script>
-    let cacheProdutosAdmin = [];
+let todosProdutos = [];
+let produtosFiltrados = [];
+const ehCelular = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+const ITENS_POR_PAGINA = ehCelular ? 30 : 48;
+const MINIMO_VITRINE = 12; // 2 linhas de 6 produtos
 
-    async function entrarAdmin(e) {
-      e.preventDefault();
-      const email = document.getElementById("adm-login-email").value.trim();
-      const senha = document.getElementById("adm-login-senha").value;
-      const { data } = await db.from("admins").select("*").ilike("email", email).maybeSingle();
-      if (!data || data.senha !== senha) {
-        alert("E-mail ou senha de administrador inválidos.");
-        return;
-      }
-      setAdminLogado(data);
-      iniciarPainelAdmin();
+function criarCardProduto(prod) {
+  return `
+    <div class="col-4 col-md-4 col-lg-2 mb-3 mb-md-4">
+      <div class="produto-card text-center p-1 p-md-2 border rounded h-100 d-flex flex-column justify-content-between">
+        <div>
+          <a href="produto.html?id=${prod.id}" class="text-decoration-none">
+            <img src="${resolverImagem(prod.imagem)}" alt="${prod.nome || ''}" class="img-fluid mb-1 mb-md-2 w-100" style="height: 110px; object-fit: cover;" onerror="this.src='img/uploads/logo_imperio.png'">
+            <h5 class="mt-1 text-white" style="font-size: 0.78rem; line-height: 1.15;">${prod.nome || ''}</h5>
+          </a>
+        </div>
+        <div>
+          <div class="preco text-warning fw-bold mb-1 mb-md-2" style="font-size: 0.8rem;">${formatarMoeda(prod.preco)}</div>
+          <a href="produto.html?id=${prod.id}" class="btn btn-warning btn-sm w-100 fw-bold" style="font-size: 0.72rem; padding: 4px 6px;">COMPRAR</a>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function criarCardPlaceholder() {
+  return `
+    <div class="col-4 col-md-4 col-lg-2 mb-3 mb-md-4">
+      <div class="produto-card text-center p-1 p-md-2 border rounded h-100 d-flex flex-column justify-content-between">
+        <div>
+          <img src="img/uploads/logo_imperio.png" alt="Império Variedades" class="img-fluid mb-1 mb-md-2 w-100" style="height: 110px; object-fit: contain;">
+          <h5 class="mt-1 text-white-50" style="font-size: 0.78rem; line-height: 1.15;">Em breve</h5>
+        </div>
+        <div>
+          <div class="preco text-warning fw-bold mb-1 mb-md-2" style="font-size: 0.8rem;">&nbsp;</div>
+          <span class="btn btn-outline-warning btn-sm w-100 fw-bold disabled" style="font-size: 0.72rem; padding: 4px 6px;">NOVIDADE</span>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderizarPagina(pagina) {
+  const grade = document.getElementById("grade-produtos");
+  const pagEl = document.getElementById("paginacao-produtos");
+
+  const totalPaginas = Math.max(1, Math.ceil(produtosFiltrados.length / ITENS_POR_PAGINA));
+  const p = Math.min(Math.max(1, pagina), totalPaginas);
+  const fatia = produtosFiltrados.slice((p - 1) * ITENS_POR_PAGINA, p * ITENS_POR_PAGINA);
+
+  let htmlCards = fatia.map(criarCardProduto).join("");
+
+  // Completa até fechar 12 espaços (2 fileiras de 6) com a logo
+  const faltando = Math.max(0, MINIMO_VITRINE - fatia.length);
+  for (let i = 0; i < faltando; i++) {
+    htmlCards += criarCardPlaceholder();
+  }
+
+  grade.innerHTML = htmlCards;
+
+  if (totalPaginas > 1) {
+    let htmlPag = "";
+    for (let i = 1; i <= totalPaginas; i++) {
+      htmlPag += `<li class="page-item ${i === p ? 'active' : ''}"><a class="page-link bg-dark text-warning border-warning" href="#" onclick="event.preventDefault(); renderizarPagina(${i})">${i}</a></li>`;
     }
+    pagEl.innerHTML = htmlPag;
+  } else {
+    pagEl.innerHTML = "";
+  }
+}
 
-    function editarProdutoForm(id) {
-      const p = cacheProdutosAdmin.find(x => Number(x.id) === Number(id));
-      if (!p) return;
-      document.getElementById("titulo-form-prod").textContent = `Editar Produto #${p.id}`;
-      document.getElementById("prod-edit-id").value = p.id;
-      document.getElementById("prod-nome").value = p.nome || "";
-      document.getElementById("prod-preco").value = p.preco || 0;
-      document.getElementById("prod-estoque").value = p.estoque || 0;
-      document.getElementById("prod-status").value = p.status || "ativo";
-      document.getElementById("prod-descricao").value = p.descricao || "";
-      document.getElementById("btn-cancelar-edicao").classList.remove("d-none");
-    }
+async function iniciarVitrine() {
+  const params = new URLSearchParams(window.location.search);
+  const termo = (params.get("q") || "").trim().toLowerCase();
+  if (termo) {
+    const inp = document.getElementById("input-busca-topo");
+    if (inp) inp.value = params.get("q");
+    document.getElementById("titulo-vitrine").textContent = `Resultados para "${params.get("q")}"`;
+  }
 
-    function limparFormProduto() {
-      document.getElementById("titulo-form-prod").textContent = "+ Novo Produto";
-      document.getElementById("prod-edit-id").value = "";
-      document.getElementById("prod-nome").value = "";
-      document.getElementById("prod-preco").value = "";
-      document.getElementById("prod-estoque").value = "10";
-      document.getElementById("prod-descricao").value = "";
-      document.getElementById("prod-imagem").value = "";
-      document.getElementById("btn-cancelar-edicao").classList.add("d-none");
-    }
+  const { data: prods } = await db
+    .from("produtos")
+    .select("*")
+    .eq("status", "ativo")
+    .order("id", { ascending: false });
 
-    async function salvarProdutoAdmin(e) {
-      e.preventDefault();
-      const editId = document.getElementById("prod-edit-id").value;
-      const nome = document.getElementById("prod-nome").value.trim();
-      const preco = parseFloat(document.getElementById("prod-preco").value || "0");
-      const estoque = parseInt(document.getElementById("prod-estoque").value || "0", 10);
-      const status = document.getElementById("prod-status").value;
-      const descricao = document.getElementById("prod-descricao").value.trim();
-      const file = document.getElementById("prod-imagem").files[0];
-      const btn = document.getElementById("btn-salvar-prod");
+  todosProdutos = prods || [];
+  produtosFiltrados = termo
+    ? todosProdutos.filter(p => (p.nome || "").toLowerCase().includes(termo) || (p.descricao || "").toLowerCase().includes(termo))
+    : [...todosProdutos];
 
-      try {
-        btn.disabled = true;
-        btn.textContent = "Salvando...";
-        let imagemUrl = null;
-        if (file) {
-          const ext = (file.name.split(".").pop() || "png").toLowerCase();
-          const nomeArq = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-          const { error: upErr } = await db.storage.from("loja_produtos").upload(nomeArq, file, { contentType: file.type || "image/png" });
-          if (upErr) throw upErr;
-          const { data: pub } = db.storage.from("loja_produtos").getPublicUrl(nomeArq);
-          imagemUrl = pub?.publicUrl || null;
-        }
+  renderizarPagina(1);
+}
 
-        const payload = { nome, preco, estoque, status, descricao };
-        if (imagemUrl) payload.imagem = imagemUrl;
-        else if (!editId) payload.imagem = "logo_imperio.png";
-
-        if (editId) {
-          const { error } = await db.from("produtos").update(payload).eq("id", Number(editId));
-          if (error) throw error;
-        } else {
-          const { error } = await db.from("produtos").insert([payload]);
-          if (error) throw error;
-        }
-        limparFormProduto();
-        await carregarDadosAdmin();
-        alert("Produto salvo com sucesso!");
-      } catch (err) {
-        alert("Erro ao salvar produto: " + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Salvar Produto";
-      }
-    }
-
-    async function excluirProdutoAdmin(id) {
-      if (!confirm("Deseja excluir este produto?")) return;
-      await db.from("produtos").delete().eq("id", id);
-      await carregarDadosAdmin();
-    }
-
-    async function alterarStatusPedido(id, status) {
-      await db.from("pedidos").update({ status }).eq("id", id);
-      await carregarDadosAdmin();
-    }
-
-    async function salvarFuncionarioAdmin(e) {
-      e.preventDefault();
-      const nome = document.getElementById("func-nome").value.trim();
-      const email = document.getElementById("func-email").value.trim();
-      const senha = document.getElementById("func-senha").value.trim();
-      const nivel = document.getElementById("func-nivel").value;
-      const { error } = await db.from("admins").insert([{ nome, email, senha, nivel }]);
-      if (error) { alert("Erro: " + error.message); return; }
-      e.target.reset();
-      await carregarDadosAdmin();
-    }
-
-    async function carregarDadosAdmin() {
-      const [{ data: prods }, { data: peds }, { data: clis }, { data: adms }] = await Promise.all([
-        db.from("produtos").select("*").order("id", { ascending: false }),
-        db.from("pedidos").select("*").neq("status", "Cancelado").order("id", { ascending: false }),
-        db.from("clientes").select("*").order("id", { ascending: false }),
-        db.from("admins").select("*").order("id", { ascending: false })
-      ]);
-
-      cacheProdutosAdmin = prods || [];
-      document.getElementById("metrica-produtos").textContent = cacheProdutosAdmin.length;
-      document.getElementById("metrica-pedidos").textContent = (peds || []).length;
-      document.getElementById("metrica-estoque").textContent = cacheProdutosAdmin.filter(p => Number(p.estoque) <= 5).length;
-
-      // Tabela Produtos
-      document.getElementById("tabela-produtos-admin").innerHTML = `
-        <table class="table table-dark table-sm align-middle mb-0">
-          <thead><tr><th>Img</th><th>Nome</th><th>Preço</th><th>Est.</th><th class="text-end">Ações</th></tr></thead>
-          <tbody>
-            ${cacheProdutosAdmin.map(p => `
-              <tr>
-                <td><img src="${resolverImagem(p.imagem)}" style="width:40px;height:40px;object-fit:cover;" class="rounded" onerror="this.src='img/uploads/logo_imperio.png'"></td>
-                <td>${p.nome}</td>
-                <td class="text-warning">${formatarMoeda(p.preco)}</td>
-                <td>${p.estoque}</td>
-                <td class="text-end">
-                  <button type="button" class="btn btn-outline-warning btn-sm py-0 px-2" onclick="editarProdutoForm(${p.id})">Editar</button>
-                  <button type="button" class="btn btn-danger btn-sm py-0 px-2" onclick="excluirProdutoAdmin(${p.id})">Excluir</button>
-                </td>
-              </tr>
-            `).join("")}
-          </tbody>
-        </table>
-      `;
-
-      // Tabela Pedidos
-      document.getElementById("tabela-pedidos-admin").innerHTML = `
-        <table class="table table-dark table-sm align-middle mb-0">
-          <thead><tr><th>#</th><th>Entrega / Cliente</th><th>Pagamento</th><th>Total</th><th>Status</th></tr></thead>
-          <tbody>
-            ${(peds || []).map(ped => `
-              <tr>
-                <td>#${ped.id}</td>
-                <td class="small">${ped.endereco || "-"}</td>
-                <td class="small">${ped.forma_pagamento || "-"}</td>
-                <td class="text-warning fw-bold">${formatarMoeda(ped.total)}</td>
-                <td>
-                  <select class="form-select form-select-sm bg-dark text-white border-secondary" onchange="alterarStatusPedido(${ped.id}, this.value)">
-                    ${["Pendente", "Pago", "Enviado", "Concluído", "Cancelado"].map(st => `<option value="${st}" ${(ped.status || "Pendente").toLowerCase() === st.toLowerCase() ? "selected" : ""}>${st}</option>`).join("")}
-                  </select>
-                </td>
-              </tr>
-            `).join("")}
-          </tbody>
-        </table>
-      `;
-
-      // Tabela Clientes
-      document.getElementById("tabela-clientes-admin").innerHTML = `
-        <table class="table table-dark table-sm align-middle mb-0">
-          <thead><tr><th>ID</th><th>Nome</th><th>E-mail</th><th>WhatsApp</th><th>Cidade</th></tr></thead>
-          <tbody>${(clis || []).map(c => `<tr><td>${c.id}</td><td>${c.nome_completo || "-"}</td><td>${c.email || "-"}</td><td>${c.whatsapp || "-"}</td><td>${c.cidade || "-"}</td></tr>`).join("")}</tbody>
-        </table>
-      `;
-
-      // Tabela Equipe
-      document.getElementById("tabela-equipe-admin").innerHTML = `
-        <table class="table table-dark table-sm align-middle mb-0">
-          <thead><tr><th>Nome</th><th>E-mail</th><th>Nível</th></tr></thead>
-          <tbody>${(adms || []).map(a => `<tr><td>${a.nome}</td><td>${a.email}</td><td><span class="badge bg-warning text-dark">${a.nivel}</span></td></tr>`).join("")}</tbody>
-        </table>
-      `;
-    }
-
-    function iniciarPainelAdmin() {
-      const adm = getAdminLogado();
-      if (!adm) {
-        document.getElementById("tela-login-admin").classList.remove("d-none");
-        document.getElementById("painel-admin-conteudo").classList.add("d-none");
-        return;
-      }
-      document.getElementById("tela-login-admin").classList.add("d-none");
-      document.getElementById("painel-admin-conteudo").classList.remove("d-none");
-      document.getElementById("admin-saudacao").textContent = `Olá, ${adm.nome} (${adm.nivel})`;
-      carregarDadosAdmin();
-    }
-
-    document.addEventListener("DOMContentLoaded", iniciarPainelAdmin);
-  </script>
+document.addEventListener("DOMContentLoaded", iniciarVitrine);
+</script>
 </body>
 </html>
