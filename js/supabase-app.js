@@ -151,8 +151,10 @@ function renderHeaderFooter() {
               <h5 class="text-warning fw-bold mb-3" style="font-size: 1.1rem;">Institucional</h5>
               <ul class="list-unstyled">
                 <li><a href="institucional.html?secao=quem_somos" class="text-decoration-none text-white-50">Quem Somos</a></li>
-                <li><a href="institucional.html?secao=privacidade" class="text-decoration-none text-white-50">Política de Privacidade</a></li>
+
+<li><a href="institucional.html?secao=privacidade" class="text-decoration-none text-white-50">Política de Privacidade</a></li>
                 <li><a href="institucional.html?secao=termos" class="text-decoration-none text-white-50">Termos de Uso</a></li>
+            <li><a href="https://wa.me/5511912286515" target="_blank">(WatsApp)1191228-6515</a></li>
               </ul>
             </div>
             <div class="col-md-3 col-6 mb-3">
