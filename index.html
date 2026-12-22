@@ -11,7 +11,7 @@
 </head>
 <body style="background: #050505; color: #fff;">
   <div id="app-header"></div>
-  
+
 <section class="hero">
   <div class="banner-container">
     <div class="text-box">
@@ -21,7 +21,9 @@
       <p>✔ Ou até 10x com juros da operadora</p>
     </div>
     <div class="logo-box">
-      <img src="img/uploads/logo_imperio.png" class="banner-logo" alt="Império Variedades">
+      <div class="logo-brilho-entrada">
+        <img src="img/uploads/logo_imperio.png" class="banner-logo" alt="Império Variedades">
+      </div>
     </div>
   </div>
 </section>
@@ -148,7 +150,6 @@ async function iniciarVitrine() {
     document.getElementById("titulo-vitrine").textContent = `Resultados para "${params.get("q")}"`;
   }
 
-  // Busca todos os produtos ativos (sem limite padrão de 1000 linhas do Supabase)
   let todos = [];
   let inicio = 0;
   const lote = 1000;
@@ -160,7 +161,12 @@ async function iniciarVitrine() {
       .order("id", { ascending: false })
       .range(inicio, inicio + lote - 1);
 
-    if (error || !data || data.length === 0) break;
+    if (error) {
+      document.getElementById("grade-produtos").innerHTML = `<div class="col-12 text-center text-danger py-4">Erro ao carregar produtos: ${error.message}</div>`;
+      return;
+    }
+
+    if (!data || data.length === 0) break;
     todos = todos.concat(data);
     if (data.length < lote) break;
     inicio += lote;
@@ -169,7 +175,12 @@ async function iniciarVitrine() {
   todosProdutos = todos;
   produtosFiltrados = termo
     ? todosProdutos.filter(p => (p.nome || "").toLowerCase().includes(termo) || (p.descricao || "").toLowerCase().includes(termo))
-    : [...todosProdutos];
+    : todosProdutos;
+
+  if (produtosFiltrados.length === 0 && termo) {
+    document.getElementById("grade-produtos").innerHTML = `<div class="col-12 text-center text-secondary py-4">Nenhum produto encontrado para "${params.get("q")}".</div>`;
+    return;
+  }
 
   renderizarPagina(1);
 }
