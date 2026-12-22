@@ -46,9 +46,43 @@ html, body {
 }
 
 /* --- EFEITO GRADIENTE DIAGONAL NA LOGO (1X AO ABRIR) --- */
+.logo-brilho-entrada {
+    position: relative;
+    display: inline-block;
+    overflow: hidden;
+    line-height: 0;
+}
 
+.logo-brilho-entrada img {
+    display: block;
+}
 
-<div class="logo-brilho-entrada">...</div> (e se o arquivo da logo estiver em img/logo_imperio.png em vez de img/uploads/logo_imperio.png, ajuste o caminho na mask-image).
+.logo-brilho-entrada::after {
+    content: "";
+    position: absolute;
+    top: -30%;
+    left: -130%;
+    width: 75%;
+    height: 160%;
+    pointer-events: none;
+    transform: skewX(-25deg);
+    background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 223, 100, 0.85) 50%,
+        rgba(255, 255, 255, 0) 100%
+    );
+    animation: efeitoGradienteLogo 1.8s ease-in-out 0.25s 1 forwards;
+}
+
+@keyframes efeitoGradienteLogo {
+    0% {
+        left: -130%;
+    }
+    100% {
+        left: 160%;
+    }
+}
 
 .busca {
     flex: 1 1 240px;
