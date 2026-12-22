@@ -16,13 +16,58 @@
     .btn-gold:hover { background-color: #f0c44c; }
     .nav-pills .nav-link { color: #d4af37; border: 1px solid #333; margin-right: 6px; margin-bottom: 6px; }
     .nav-pills .nav-link.active { background-color: #d4af37; color: #000; font-weight: bold; }
+
+    .logo-brilho-entrada {
+      position: relative;
+      display: inline-block;
+      overflow: hidden;
+      -webkit-mask-image: url("img/uploads/logo_imperio.png");
+      mask-image: url("img/uploads/logo_imperio.png");
+      -webkit-mask-size: contain;
+      mask-size: contain;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      -webkit-mask-position: center;
+      mask-position: center;
+    }
+
+    .logo-brilho-entrada img {
+      display: block;
+    }
+
+    .logo-brilho-entrada::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -150%;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      background: linear-gradient(
+        120deg,
+        rgba(255, 255, 255, 0) 28%,
+        rgba(255, 232, 145, 0.8) 50%,
+        rgba(255, 255, 255, 0) 72%
+      );
+      animation: efeitoGradienteLogo 1.4s ease-out 0.25s 1 forwards;
+    }
+
+    @keyframes efeitoGradienteLogo {
+      0% { left: -150%; }
+      100% { left: 150%; }
+    }
   </style>
 </head>
 <body>
 
   <nav class="navbar navbar-admin px-3 px-md-4 py-3">
     <div class="container-fluid d-flex justify-content-between align-items-center flex-wrap gap-2">
-      <span class="navbar-brand gold-text fw-bold fs-5 m-0">👑 Admin - Império Variedades</span>
+      <div class="d-flex align-items-center gap-2">
+        <div class="logo-brilho-entrada">
+          <img src="img/uploads/logo_imperio.png" alt="Império Variedades" style="height: 36px; width: auto;">
+        </div>
+        <span class="navbar-brand gold-text fw-bold fs-5 m-0">👑 Admin - Império Variedades</span>
+      </div>
       <div class="d-flex align-items-center gap-2">
         <span id="admin-saudacao" class="text-secondary small d-none d-md-inline"></span>
         <a href="index.html" class="btn btn-outline-warning btn-sm fw-bold px-3">
@@ -322,7 +367,6 @@
       document.getElementById("metrica-pedidos").textContent = (peds || []).length;
       document.getElementById("metrica-estoque").textContent = cacheProdutosAdmin.filter(p => Number(p.estoque) <= 5).length;
 
-      // Tabela Produtos
       document.getElementById("tabela-produtos-admin").innerHTML = `
         <table class="table table-dark table-sm align-middle mb-0">
           <thead><tr><th>Img</th><th>Nome</th><th>Preço</th><th>Est.</th><th class="text-end">Ações</th></tr></thead>
@@ -343,7 +387,6 @@
         </table>
       `;
 
-      // Tabela Pedidos
       document.getElementById("tabela-pedidos-admin").innerHTML = `
         <table class="table table-dark table-sm align-middle mb-0">
           <thead><tr><th>#</th><th>Entrega / Cliente</th><th>Pagamento</th><th>Total</th><th>Status</th></tr></thead>
@@ -365,7 +408,6 @@
         </table>
       `;
 
-      // Tabela Clientes
       document.getElementById("tabela-clientes-admin").innerHTML = `
         <table class="table table-dark table-sm align-middle mb-0">
           <thead><tr><th>ID</th><th>Nome</th><th>E-mail</th><th>WhatsApp</th><th>Cidade</th></tr></thead>
@@ -373,7 +415,6 @@
         </table>
       `;
 
-      // Tabela Equipe
       document.getElementById("tabela-equipe-admin").innerHTML = `
         <table class="table table-dark table-sm align-middle mb-0">
           <thead><tr><th>Nome</th><th>E-mail</th><th>Nível</th></tr></thead>
