@@ -10,14 +10,15 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body style="background: #050505; color: #fff;">
-  
-  
+
 <div class="container">
   <div style="max-width: 700px; margin: 40px auto;">
     <div class="card" style="background: #0d0d0d; border: 1px solid #d4af37; border-radius: 15px;">
       <div class="card-body p-4">
         <div class="text-center mb-4">
-          <img src="img/uploads/logo_imperio.png" style="max-height: 120px;" class="mb-3" alt="Império Variedades">
+          <div class="logo-brilho-entrada mb-3">
+            <img src="img/uploads/logo_imperio.png" style="max-height: 120px;" alt="Império Variedades">
+          </div>
           <h3 class="gold">Império Variedades</h3>
           <p class="text-warning">Crie sua conta e Aproveite!</p>
         </div>
@@ -87,10 +88,9 @@
   </div>
 </div>
 
-  
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="js/supabase-app.js"></script>
-  <script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/supabase-app.js"></script>
+<script>
 async function processarCadastro(e) {
   e.preventDefault();
   const alerta = document.getElementById("alerta-cadastro");
